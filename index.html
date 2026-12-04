@@ -3,263 +3,404 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>툴 모음</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<title>Toolkit · 업무 툴 모음</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
+  /* 회전하는 테두리 빛에 쓰는 각도 변수 */
+  @property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
   :root {
-    --bg: #F2F4F8;
-    --ink: #1A2030;
-    --sub: #4A5164;
-    --muted: #7C8396;
-    /* 유리 */
-    --glass: rgba(255,255,255,0.68);
-    --glass-hi: rgba(255,255,255,0.82);
-    --glass-edge: rgba(255,255,255,0.75);
-    --glass-line: rgba(255,255,255,0.55);
-    --blur: 18px;
-    --shadow: 0 8px 32px rgba(40,50,90,0.12);
-    /* 구분별 색: 순서대로 배정된다 */
-    --c0: #2F4B8F;
-    --c1: #1D7A6C;
-    --c2: #B0591A;
-    --c3: #7A3E9D;
-    --c4: #A23B54;
+    --canvas: #05060f;
+    --tile: rgba(186,214,247,0.025);
+    --tile-hi: rgba(186,214,247,0.06);
+    --line: rgba(186,207,247,0.10);
+    --line-hi: rgba(186,207,247,0.22);
+    --rim: rgba(220,232,255,0.10);
+    --frost: #98c0ef;
+    --frost-hi: #d8ecf8;
+    --ice: #d1e4fa;
+    --glint: #c2ccff;
+    --text: #c7d3ea;
+    --body: #b3bdd0;
+    --muted: #98a1b4;
+    /* 구분별 색: 어두운 배경 위에서 차갑게 빛나는 톤 */
+    --c0: #98c0ef;
+    --c1: #8fdcc8;
+    --c2: #e9c08f;
+    --c3: #c2b5ff;
+    --c4: #f0a8bd;
   }
 
-  html, body { height: 100%; }
+  html, body { min-height: 100%; }
   body {
-    font-family: 'Pretendard', 'Malgun Gothic', sans-serif;
-    color: var(--ink);
-    background: var(--bg);
+    font-weight: 500;
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    background: var(--canvas);
     overflow-x: hidden;
-    min-height: 100%;
+    -webkit-font-smoothing: antialiased;
+    word-break: keep-all;
   }
 
-  /* 유리 뒤에 비치는 색 덩어리 */
-  .aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-  .aurora span {
+  /* ── 배경: 푸른 빛 무리 + 동심원 + 제도선 ── */
+  .sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .glow {
+    position: absolute;
+    left: 50%; top: -38vh;
+    width: 120vw; height: 90vh;
+    transform: translateX(-50%);
+    background: radial-gradient(closest-side, rgba(120,160,230,0.20), rgba(80,110,200,0.06) 55%, transparent 75%);
+    animation: breathe 9s ease-in-out infinite alternate;
+  }
+  @keyframes breathe { from { opacity: .65; transform: translateX(-50%) scale(1); } to { opacity: 1; transform: translateX(-50%) scale(1.06); } }
+
+  .rings { position: absolute; left: 50%; top: 170px; width: 0; height: 0; }
+  .rings i {
     position: absolute;
     border-radius: 50%;
-    filter: blur(70px);
-    opacity: 0.38;
-    animation: drift 26s ease-in-out infinite alternate;
+    border: 1px solid rgba(186,207,247,0.05);
+    transform: translate(-50%, -50%);
   }
-  .aurora span:nth-child(1) { width: 46vw; height: 46vw; left: -10vw; top: -14vw; background: #B9C8FF; }
-  .aurora span:nth-child(2) { width: 38vw; height: 38vw; right: -8vw; top: 4vh; background: #B4EDE1; animation-duration: 32s; animation-delay: -8s; }
-  .aurora span:nth-child(3) { width: 42vw; height: 42vw; left: 24vw; bottom: -20vw; background: #FAD3BA; animation-duration: 30s; animation-delay: -14s; }
-  .aurora span:nth-child(4) { width: 30vw; height: 30vw; right: 12vw; bottom: -6vw; background: #E4CDF6; animation-duration: 36s; animation-delay: -4s; }
-  @keyframes drift {
-    from { transform: translate(0, 0) scale(1); }
-    to   { transform: translate(6vw, 4vh) scale(1.12); }
-  }
-  /* 미세한 노이즈 대신 점 격자로 질감 */
-  .aurora::after {
-    content: '';
+  .rings i:nth-child(1) { width: 520px; height: 520px; }
+  .rings i:nth-child(2) { width: 860px; height: 860px; border-color: rgba(186,207,247,0.04); }
+  .rings i:nth-child(3) { width: 1240px; height: 1240px; border-color: rgba(186,207,247,0.03); }
+  /* 원 위를 도는 작은 빛 */
+  .rings b {
     position: absolute;
-    inset: 0;
-    background-image: radial-gradient(rgba(255,255,255,0.35) 1px, transparent 1px);
-    background-size: 22px 22px;
+    width: 860px; height: 860px;
+    transform: translate(-50%, -50%);
+    animation: orbit 40s linear infinite;
+  }
+  .rings b::after {
+    content: '';
+    position: absolute; left: 50%; top: -2px;
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--glint);
+    box-shadow: 0 0 12px 3px rgba(194,204,255,0.55);
+  }
+  .rings b:nth-of-type(2) { width: 520px; height: 520px; animation-duration: 28s; animation-direction: reverse; }
+  @keyframes orbit { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+  .grid {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(186,214,247,0.10) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 20%, #000 20%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 20%, #000 20%, transparent 80%);
   }
 
-  .glass {
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
-    backdrop-filter: blur(var(--blur)) saturate(140%);
-    border: 1px solid var(--glass-line);
-    box-shadow: var(--shadow), inset 0 1px 0 var(--glass-edge);
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 72px 24px 64px; }
+
+  /* ── 헤더 ── */
+  header { text-align: center; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-size: 14px; color: var(--muted);
   }
+  .eyebrow::before, .eyebrow::after {
+    content: ''; width: 56px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--line-hi));
+  }
+  .eyebrow::after { transform: scaleX(-1); }
 
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 44px 24px 60px; }
-
-  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  header h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
-  header h1 small {
+  /* ── 제목: 점으로 된 전광판이 켜지듯 나타난다 ── */
+  h1 { margin: 0; font-size: 0; line-height: 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .title {
+    position: relative;
     display: inline-block;
-    vertical-align: middle;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--sub);
-    margin-left: 10px;
-    padding: 3px 10px;
-    border-radius: 999px;
-    letter-spacing: 0;
-    background: var(--glass);
-    border: 1px solid var(--glass-line);
+    margin-top: 18px;
+    padding: 18px 34px;
   }
+  .word {
+    position: relative;
+    display: block;
+    font-size: 76px; line-height: 1.1; font-weight: 700; letter-spacing: -0.025em;
+    white-space: nowrap;
+  }
+  .word span {
+    display: inline-block;
+    color: var(--c, #d8ecf8);
+    opacity: 0.05;
+  }
+  /* 네온관에 불이 들어오듯 깜빡이다 켜진다 */
+  .word.lit span { animation: ignite .95s linear var(--d, 0s) forwards; }
+  @keyframes ignite {
+    0%   { opacity: .05; filter: blur(4px); text-shadow: none; }
+    8%   { opacity: .85; filter: blur(1px); text-shadow: 0 0 22px var(--c); }
+    13%  { opacity: .12; filter: blur(3px); text-shadow: none; }
+    22%  { opacity: .75; filter: blur(.5px); text-shadow: 0 0 18px var(--c); }
+    27%  { opacity: .2;  filter: blur(2px); text-shadow: none; }
+    42%  { opacity: 1;   filter: blur(0); text-shadow: 0 0 6px #fff, 0 0 28px var(--c), 0 0 60px rgba(120,160,230,.6); }
+    100% { opacity: 1;   filter: blur(0); text-shadow: 0 0 10px rgba(152,192,239,.45), 0 0 34px rgba(120,160,230,.22); }
+  }
+  /* 켜진 뒤 빛줄기가 천천히 훑고 지나간다 */
+  .word::after {
+    content: attr(data-text);
+    position: absolute; inset: 0;
+    background: linear-gradient(100deg, transparent 35%, rgba(255,255,255,.95) 50%, transparent 65%);
+    background-size: 300% 100%;
+    background-position: 150% 0;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .title.on .word::after { opacity: 1; animation: sweep 5.5s ease-in-out 1s infinite; }
+  @keyframes sweep { 0% { background-position: 150% 0; } 45%, 100% { background-position: -50% 0; } }
 
+  /* 켜지는 순간 뒤에서 번지는 빛 */
+  .title::before {
+    content: '';
+    position: absolute; inset: -40% -20%;
+    background: radial-gradient(closest-side, rgba(152,192,239,0.28), transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .title.on::before { animation: flash 1.6s ease-out forwards; }
+  @keyframes flash { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: .35; } }
+
+  /* 네 모서리의 정렬 표시 */
+  .corner {
+    position: absolute; width: 12px; height: 12px;
+    opacity: 0;
+    transition: opacity .5s, transform .9s cubic-bezier(.2,.8,.2,1);
+  }
+  .corner::before, .corner::after { content: ''; position: absolute; background: rgba(186,207,247,0.35); }
+  .corner::before { width: 100%; height: 1px; }
+  .corner::after { width: 1px; height: 100%; }
+  .corner i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--glint); box-shadow: 0 0 6px var(--glint); top: -1px; left: -1px; }
+  .corner.tl { left: 0; top: 0; transform: translate(24px, 14px); }
+  .corner.tr { right: 0; top: 0; transform: translate(-24px, 14px) scaleX(-1); }
+  .corner.bl { left: 0; bottom: 0; transform: translate(24px, -14px) scaleY(-1); }
+  .corner.br { right: 0; bottom: 0; transform: translate(-24px, -14px) scale(-1); }
+  .title.on .corner { opacity: 1; }
+  .title.on .corner.tl { transform: none; }
+  .title.on .corner.tr { transform: scaleX(-1); }
+  .title.on .corner.bl { transform: scaleY(-1); }
+  .title.on .corner.br { transform: scale(-1); }
+
+  /* 제목이 켜진 뒤 나머지가 차례로 나타난다 */
+  .rise { opacity: 0; transform: translateY(8px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+  .ready .rise { opacity: 1; transform: none; }
+  .ready .rise.d1 { transition-delay: .1s; }
+  .ready .rise.d2 { transition-delay: .25s; }
+  .ready .rise.d3 { transition-delay: .4s; }
+
+  .lede { margin: 14px auto 0; max-width: 520px; font-size: 16px; line-height: 1.65; color: var(--body); }
+  .lede b { color: var(--ice); font-weight: 600; }
+
+  /* ── 검색: 포커스하면 테두리를 빛이 돈다 ── */
+  .controls { display: flex; flex-direction: column; align-items: center; gap: 18px; margin-top: 34px; }
+  .search-box { position: relative; width: min(420px, 100%); border-radius: 999px; }
   .search {
-    width: 280px;
-    height: 40px;
-    padding: 0 16px;
-    border-radius: 20px;
-    font: inherit;
-    font-size: 14px;
-    color: var(--ink);
-    transition: background .2s, box-shadow .2s;
+    width: 100%; height: 44px; padding: 0 64px 0 20px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--tile);
+    box-shadow: inset 0 1px 0 var(--rim);
+    font: inherit; font-size: 15px; color: var(--ice);
+    transition: background .25s, border-color .25s;
   }
   .search::placeholder { color: var(--muted); }
-  .search:focus {
-    outline: none;
-    background: var(--glass-hi);
-    box-shadow: var(--shadow), inset 0 1px 0 var(--glass-edge), 0 0 0 3px rgba(47,75,143,0.18);
+  .search:focus { outline: none; background: var(--tile-hi); border-color: transparent; }
+  .kbd {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    font-size: 12px; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px;
+    pointer-events: none;
   }
 
-  /* 탭: 유리 알약 */
+  .spin-edge::after {
+    content: '';
+    position: absolute; inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: conic-gradient(from var(--a), transparent 0 62%, rgba(194,204,255,0.15) 72%, var(--glint) 86%, transparent 94%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0;
+    transition: opacity .3s;
+    pointer-events: none;
+    animation: spin 3.2s linear infinite;
+  }
+  @keyframes spin { to { --a: 360deg; } }
+  .search-box:focus-within::after { opacity: 1; }
+
+  /* ── 탭 ── */
   .cats {
-    display: inline-flex;
-    gap: 4px;
-    margin: 24px 0 6px;
-    padding: 5px;
-    border-radius: 999px;
-    flex-wrap: wrap;
+    display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px;
+    padding: 4px; border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--tile);
+    box-shadow: inset 0 1px 0 var(--rim);
     max-width: 100%;
   }
   .cats button {
-    background: none;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    padding: 7px 14px;
-    font: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--sub);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transition: background .2s, color .2s, box-shadow .2s;
+    display: flex; align-items: center; gap: 7px;
+    height: 34px; padding: 0 16px;
+    border-radius: 999px; border: 1px solid transparent;
+    background: none; cursor: pointer;
+    font: inherit; font-size: 14px; font-weight: 600; color: var(--body);
+    transition: color .2s, background .2s, border-color .2s;
   }
-  .cats button i { width: 8px; height: 8px; border-radius: 50%; background: var(--k, var(--ink)); }
-  .cats button:hover { color: var(--ink); background: rgba(255,255,255,0.35); }
+  .cats button i { width: 6px; height: 6px; border-radius: 50%; background: var(--k); box-shadow: 0 0 8px var(--k); }
+  .cats button:hover { color: var(--text); }
   .cats button.on {
-    color: var(--k, var(--ink));
-    background: rgba(255,255,255,0.85);
-    border-color: rgba(255,255,255,0.9);
-    box-shadow: 0 2px 10px rgba(40,50,90,0.10);
+    color: var(--ice);
+    font-weight: 600;
+    background: rgba(186,214,247,0.08);
+    border-color: var(--line-hi);
+    box-shadow: inset 0 1px 0 rgba(220,232,255,0.14);
   }
+  .count { font-size: 13px; color: var(--muted); }
+  .count b { color: var(--ice); font-weight: 700; }
 
+  /* ── 카드 ── */
   .field {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 30px 34px;
-    padding-top: 34px;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    margin-top: 44px;
   }
-
-  /* 바깥: 커서 반응(JS) / 안쪽: 둥실 떠다니기(CSS) — transform이 겹치지 않게 나눔 */
-  .bubble {
-    display: block;
-    text-decoration: none;
-    color: inherit;
-    will-change: transform;
-    transition: opacity .35s, filter .35s;
+  .card {
+    --mx: 50%; --my: 0%;
+    position: relative; display: block;
+    padding: 22px 22px 18px;
+    border-radius: 18px;
+    border: 1px solid rgba(186,207,247,0.24);
+    background: linear-gradient(180deg, rgba(186,214,247,0.05), rgba(186,214,247,0.02));
+    box-shadow: inset 0 1px 0 rgba(220,232,255,0.14), 0 6px 18px rgba(0,0,0,0.22);
+    color: inherit; text-decoration: none;
+    overflow: hidden;
     outline: none;
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+    transition: border-color .3s, background .3s, opacity .35s, filter .35s, transform .35s;
   }
-  .float {
-    animation: bob var(--dur, 6s) ease-in-out var(--delay, 0s) infinite alternate;
-    transform: translate(var(--dx, 0px), var(--dy, 0px));
-  }
-  @keyframes bob {
-    from { transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--r0, -0.6deg)); }
-    to   { transform: translate(calc(var(--dx, 0px) + 4px), calc(var(--dy, 0px) - 10px)) rotate(var(--r1, 0.6deg)); }
-  }
+  .card.in { opacity: 1; transform: none; filter: none; transition: border-color .3s, background .3s, opacity .7s cubic-bezier(.2,.7,.2,1), filter .7s, transform .7s cubic-bezier(.2,.7,.2,1); }
 
-  .body {
-    position: relative;
-    border-radius: 22px;
-    padding: 20px 22px 18px;
-    transition: background .25s, box-shadow .25s, border-color .25s;
-  }
-  /* 윗부분 빛 반사 */
-  .body::before {
+  /* 커서를 따라다니는 빛 */
+  .card::before {
     content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: linear-gradient(160deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 42%);
+    position: absolute; inset: 0; border-radius: inherit;
+    background: radial-gradient(260px circle at var(--mx) var(--my), color-mix(in srgb, var(--k) 16%, transparent), transparent 70%);
+    opacity: 0; transition: opacity .3s;
     pointer-events: none;
   }
-  /* 말풍선 꼬리: 몸통 아래로 나온 삼각형만 보이게 잘라 유리가 두 겹으로 겹치지 않게 */
-  .tail {
-    position: absolute;
-    bottom: -8px;
-    left: 34px;
-    width: 16px;
-    height: 16px;
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
-    backdrop-filter: blur(var(--blur)) saturate(140%);
-    border-right: 1px solid var(--glass-line);
-    border-bottom: 1px solid var(--glass-line);
-    border-bottom-right-radius: 4px;
-    transform: rotate(45deg);
-    clip-path: polygon(100% 0, 100% 100%, 0 100%);
-    transition: background .25s, border-color .25s;
+  /* 모서리 정렬점 */
+  .dots i {
+    position: absolute; width: 3px; height: 3px; border-radius: 50%;
+    background: rgba(186,207,247,0.28);
+    transition: background .3s, box-shadow .3s;
   }
-  .bubble.tail-r .tail { left: auto; right: 34px; }
+  .dots i:nth-child(1) { left: 8px; top: 8px; }
+  .dots i:nth-child(2) { right: 8px; top: 8px; }
+  .dots i:nth-child(3) { left: 8px; bottom: 8px; }
+  .dots i:nth-child(4) { right: 8px; bottom: 8px; }
 
   .cat, .name, .desc, .meta { position: relative; }
-  .cat { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--k); }
-  .cat i { width: 7px; height: 7px; border-radius: 50%; background: var(--k); box-shadow: 0 0 0 3px rgba(255,255,255,0.6); }
-  .name { display: block; font-size: 19px; font-weight: 700; letter-spacing: -0.4px; margin: 9px 0 6px; transition: color .2s; }
-  .desc { display: block; font-size: 14px; line-height: 1.55; color: var(--sub); }
+  .cat { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--body); }
+  .cat::before { content: ''; width: 14px; height: 1px; background: var(--k); opacity: .8; }
+  .name {
+    display: block; margin: 12px 0 6px;
+    font-size: 19px; line-height: 1.4; font-weight: 650; letter-spacing: -0.02em;
+    color: var(--ice);
+    transition: color .25s;
+  }
+  .desc { display: block; font-size: 14px; line-height: 1.6; font-weight: 500; color: var(--text); }
   .meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 14px;
-    font-size: 12px;
-    color: var(--muted);
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 18px; padding-top: 14px;
+    border-top: 1px dashed rgba(186,207,247,0.14);
+    font-size: 12px; color: var(--muted);
   }
-  .go { font-size: 13px; font-weight: 600; color: var(--k); opacity: 0; transform: translateX(-6px); transition: opacity .2s, transform .2s; }
-
-  .bubble:hover .body, .bubble.sel .body, .bubble:focus-visible .body {
-    background: var(--glass-hi);
-    border-color: rgba(255,255,255,0.9);
-    box-shadow: 0 18px 44px rgba(40,50,90,0.20), inset 0 1px 0 rgba(255,255,255,0.95), inset 0 0 0 1px color-mix(in srgb, var(--k) 35%, transparent);
+  .cycle { display: inline-flex; align-items: center; gap: 6px; }
+  .cycle::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--k); box-shadow: 0 0 8px var(--k);
+    animation: pulse 2.4s ease-in-out infinite;
   }
-  .bubble:hover .tail, .bubble.sel .tail, .bubble:focus-visible .tail { background: var(--glass-hi); border-color: rgba(255,255,255,0.9); }
-  .bubble:hover .name, .bubble.sel .name { color: var(--k); }
-  .bubble:hover .go, .bubble.sel .go, .bubble:focus-visible .go { opacity: 1; transform: none; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .go {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 28px; padding: 0 13px; border-radius: 999px;
+    border: 1px solid rgba(186,207,247,0.30);
+    background: rgba(186,214,247,0.06);
+    font-size: 12px; font-weight: 600; color: var(--ice);
+    transition: border-color .25s, color .25s, gap .25s;
+  }
 
-  .bubble.dim { opacity: 0.2; filter: grayscale(1); pointer-events: none; }
+  .card:hover, .card.sel, .card:focus-visible {
+    border-color: color-mix(in srgb, var(--k) 55%, rgba(186,207,247,0.3));
+    background: var(--tile-hi);
+  }
+  .card:hover::before, .card.sel::before, .card:focus-visible::before { opacity: 1; }
+  .card:hover::after, .card.sel::after, .card:focus-visible::after { opacity: 1; }
+  .card:hover .name, .card.sel .name { color: #fff; }
+  .card:hover .dots i, .card.sel .dots i { background: var(--k); box-shadow: 0 0 6px var(--k); }
+  .card:hover .go, .card.sel .go { border-color: color-mix(in srgb, var(--k) 55%, transparent); color: var(--ice); gap: 10px; }
 
-  mark { background: rgba(255,226,110,0.85); color: inherit; border-radius: 3px; padding: 0 1px; }
+  .card.dim { opacity: 0.18; filter: grayscale(1); pointer-events: none; }
 
-  .empty { display: none; text-align: center; color: var(--sub); padding: 60px 0 20px; font-size: 14px; }
+  mark { background: rgba(194,204,255,0.22); color: #fff; border-radius: 3px; padding: 0 2px; }
+
+  .empty { display: none; text-align: center; color: var(--muted); padding: 60px 0 20px; font-size: 14px; }
   .empty.on { display: block; }
 
-  .foot { margin-top: 44px; font-size: 12px; color: var(--sub); }
+  .foot { margin-top: 48px; text-align: center; font-size: 12px; color: var(--muted); }
+  .foot span { border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; margin: 0 2px; }
 
-  /* 유리 효과를 못 쓰는 브라우저: 불투명도만 올린다 */
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    :root { --glass: rgba(255,255,255,0.86); --glass-hi: rgba(255,255,255,0.95); }
+  @supports not (background: color-mix(in srgb, red 10%, transparent)) {
+    .card::before { background: radial-gradient(260px circle at var(--mx) var(--my), rgba(152,192,239,0.14), transparent 70%); }
   }
 
   @media (max-width: 640px) {
-    .wrap { padding: 28px 16px 40px; }
-    .search { width: 100%; }
-    .field { grid-template-columns: 1fr; gap: 26px; }
-    .aurora span { filter: blur(50px); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .float, .aurora span { animation: none; }
+    .wrap { padding: 48px 16px 40px; }
+    .title { padding: 14px 20px; }
+    .word { font-size: 54px; }
+    .field { grid-template-columns: 1fr; }
+    .rings { display: none; }
   }
 </style>
 </head>
 <body>
-<div class="aurora" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+<div class="sky" aria-hidden="true">
+  <div class="glow"></div>
+  <div class="grid"></div>
+  <div class="rings"><i></i><i></i><i></i><b></b><b></b></div>
+</div>
 
 <div class="wrap">
   <header>
-    <h1>툴 모음<small id="count"></small></h1>
-    <input class="search glass" id="q" type="text" placeholder="검색  ( / 키 )" autocomplete="off">
+    <span class="eyebrow rise">업무 툴 모음</span>
+    <h1>
+      <span class="sr">Toolkit</span>
+      <span class="title" id="title" aria-hidden="true">
+        <span class="word" id="word"></span>
+        <span class="corner tl"><i></i></span><span class="corner tr"><i></i></span>
+        <span class="corner bl"><i></i></span><span class="corner br"><i></i></span>
+      </span>
+    </h1>
+    <p class="lede rise d1">업무에 쓰는 툴을 한곳에서 엽니다. <b>/</b> 키로 바로 검색할 수 있습니다.</p>
   </header>
-  <nav class="cats glass" id="cats"></nav>
+
+  <div class="controls">
+    <div class="search-box spin-edge rise d2">
+      <input class="search" id="q" type="text" placeholder="툴 이름이나 설명으로 검색" autocomplete="off">
+      <span class="kbd">/</span>
+    </div>
+    <nav class="cats rise d2" id="cats"></nav>
+    <span class="count rise d3" id="count"></span>
+  </div>
+
   <main class="field" id="field"></main>
   <p class="empty" id="empty">검색 결과가 없습니다.</p>
-  <p class="foot">검색 후 Enter로 첫 번째 툴 열기 · Esc로 지우기</p>
+  <p class="foot"><span>Enter</span> 첫 번째 툴 열기 · <span>Esc</span> 검색 지우기</p>
 </div>
 
 <script>
@@ -293,15 +434,9 @@ function hl(s, q) {
   if (i < 0) return esc(s);
   return esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + q.length)) + '</mark>' + esc(s.slice(i + q.length));
 }
-// 새로고침해도 같은 자리에 뜨도록 이름으로 고정된 난수를 쓴다
-function seeded(str) {
-  let h = 2166136261;
-  for (const ch of str) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
-  return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) % 10000) / 10000;
-}
 
 // 탭
-$cats.innerHTML = [['', '전체', 'var(--ink)'], ...cats.map(c => [c, c, color(c)])]
+$cats.innerHTML = [['', '전체', 'var(--ice)'], ...cats.map(c => [c, c, color(c)])]
   .map(([v, label, k]) => `<button type="button" data-cat="${esc(v)}" style="--k:${k}"${v ? '' : ' class="on"'}>${v ? '<i></i>' : ''}${esc(label)}</button>`)
   .join('');
 $cats.addEventListener('click', e => {
@@ -312,36 +447,38 @@ $cats.addEventListener('click', e => {
   apply();
 });
 
-// 말풍선
-$field.innerHTML = TOOLS.map((t, i) => {
-  const r = seeded(t.name);
-  const style = [
-    `--k:${color(t.cat)}`,
-    `--dx:${(r() * 16 - 8).toFixed(1)}px`,
-    `--dy:${(r() * 22 - 6).toFixed(1)}px`,
-    `--dur:${(5 + r() * 3).toFixed(2)}s`,
-    `--delay:-${(r() * 6).toFixed(2)}s`,
-    `--r0:${(-r() * 1.2).toFixed(2)}deg`,
-    `--r1:${(r() * 1.2).toFixed(2)}deg`,
-  ].join(';');
-  return `<a class="bubble${i % 2 ? ' tail-r' : ''}" data-i="${i}" href="${esc(t.url)}" target="_blank" rel="noopener" style="${style}">
-    <div class="float"><div class="body glass">
-      <span class="cat"><i></i>${esc(t.cat)}</span>
-      <strong class="name">${esc(t.name)}</strong>
-      <span class="desc">${esc(t.desc)}</span>
-      <span class="meta"><span>${t.cycle ? '갱신 ' + esc(t.cycle) : ''}</span><span class="go">열기 →</span></span>
-      <span class="tail"></span>
-    </div></div>
-  </a>`;
-}).join('');
-const bubbles = [...$field.querySelectorAll('.bubble')];
+// 카드
+$field.innerHTML = TOOLS.map((t, i) => `
+  <a class="card spin-edge" data-i="${i}" href="${esc(t.url)}" target="_blank" rel="noopener" style="--k:${color(t.cat)}">
+    <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="cat">${esc(t.cat)}</span>
+    <strong class="name">${esc(t.name)}</strong>
+    <span class="desc">${esc(t.desc)}</span>
+    <span class="meta">
+      <span>${t.cycle ? `<span class="cycle">갱신 ${esc(t.cycle)}</span>` : '수동 실행'}</span>
+      <span class="go">열기 <span aria-hidden="true">→</span></span>
+    </span>
+  </a>`).join('');
+const cards = [...$field.querySelectorAll('.card')];
+
+// 처음 열릴 때 차례로 떠오르기 (제목이 켜진 다음)
+function showCards(start) { cards.forEach((el, i) => setTimeout(() => el.classList.add('in'), start + i * 70)); }
+
+// 커서를 따라다니는 빛
+$field.addEventListener('pointermove', e => {
+  const el = e.target.closest('.card');
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  el.style.setProperty('--my', `${e.clientY - r.top}px`);
+});
 
 let first = null;
 function apply() {
   const q = $q.value.trim().toLowerCase();
   let n = 0;
   first = null;
-  bubbles.forEach((el, i) => {
+  cards.forEach((el, i) => {
     const t = TOOLS[i];
     const ok = (!curCat || t.cat === curCat) && (!q || (t.name + ' ' + t.desc).toLowerCase().includes(q));
     el.classList.toggle('dim', !ok);
@@ -352,55 +489,54 @@ function apply() {
   });
   if (q && first) first.classList.add('sel');
   $empty.classList.toggle('on', n === 0);
-  $count.textContent = (q || curCat) ? `${n} / ${TOOLS.length}` : `${TOOLS.length}`;
+  $count.innerHTML = (q || curCat) ? `<b>${n}</b> / ${TOOLS.length}개 표시` : `툴 <b>${TOOLS.length}</b>개`;
 }
 
 $q.addEventListener('input', apply);
 $q.addEventListener('keydown', e => {
   if (e.key === 'Enter' && first) window.open(TOOLS[first.dataset.i].url, '_blank', 'noopener');
-  else if (e.key === 'Escape') { $q.value = ''; apply(); }
+  else if (e.key === 'Escape') { $q.value = ''; apply(); $q.blur(); }
 });
 document.addEventListener('keydown', e => {
   if (e.key === '/' && document.activeElement !== $q) { e.preventDefault(); $q.focus(); }
 });
 
-// 커서 반응: 가까운 말풍선이 커서 쪽으로 살짝 끌려오고, 올라간 말풍선은 커진다
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(hover: none)').matches;
-if (!still) {
-  const RANGE = 220, PULL = 14;
-  const state = bubbles.map(() => ({ x: 0, y: 0, s: 1, tx: 0, ty: 0, ts: 1 }));
-  let mx = -9999, my = -9999;
-  addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
-  document.addEventListener('mouseleave', () => { mx = my = -9999; });
-
-  (function tick() {
-    bubbles.forEach((el, i) => {
-      const st = state[i];
-      const rect = el.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2 - st.x;
-      const cy = rect.top + rect.height / 2 - st.y;
-      const dx = mx - cx, dy = my - cy;
-      const d = Math.hypot(dx, dy);
-      const hover = el.matches(':hover');
-      if (d < RANGE && !el.classList.contains('dim')) {
-        const f = (1 - d / RANGE) * PULL / Math.max(d, 1);
-        st.tx = dx * f; st.ty = dy * f;
-      } else {
-        st.tx = 0; st.ty = 0;
-      }
-      st.ts = hover ? 1.05 : 1;
-      st.x += (st.tx - st.x) * 0.12;
-      st.y += (st.ty - st.y) * 0.12;
-      st.s += (st.ts - st.s) * 0.15;
-      el.style.transform = `translate(${st.x.toFixed(2)}px, ${st.y.toFixed(2)}px) scale(${st.s.toFixed(3)})`;
-      el.style.zIndex = hover ? 2 : '';
-      el.style.position = 'relative';
-    });
-    requestAnimationFrame(tick);
-  })();
-}
-
 apply();
+
+// ── 제목: 글자마다 네온처럼 깜빡이며 켜진다 ──
+(function ignite() {
+  const TEXT = 'Toolkit';
+  const title = document.getElementById('title');
+  const word = document.getElementById('word');
+  const chars = [...TEXT];
+  const mid = (chars.length - 1) / 2;
+
+  // 왼쪽에서 오른쪽으로 서리빛 → 흰빛 → 서리빛
+  function tint(k) {
+    const w = Math.max(0, 1 - Math.abs(k - 0.45) * 2.2);
+    const mix = (a, b) => Math.round(a + (b - a) * w);
+    return `rgb(${mix(152, 255)},${mix(192, 255)},${mix(239, 255)})`;
+  }
+
+  word.dataset.text = TEXT;
+  let last = 0;
+  word.innerHTML = chars.map((ch, i) => {
+    // 가운데 글자부터 바깥쪽으로 켜진다
+    const d = 150 + Math.abs(i - mid) * 120 + Math.random() * 140;
+    last = Math.max(last, d);
+    return `<span style="--c:${tint(chars.length > 1 ? i / (chars.length - 1) : .5)};--d:${(d / 1000).toFixed(2)}s">${ch === ' ' ? '&nbsp;' : ch}</span>`;
+  }).join('');
+
+  function finish(cardDelay) {
+    title.classList.add('on');
+    document.body.classList.add('ready');
+    showCards(cardDelay);
+  }
+
+  requestAnimationFrame(() => word.classList.add('lit'));
+  setTimeout(() => title.classList.add('on'), last + 350);
+  setTimeout(() => finish(250), last + 650);
+})();
 </script>
 </body>
 </html>
